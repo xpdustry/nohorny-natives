@@ -11,7 +11,7 @@ The jar includes the library for:
 
 - `linux-x86_64` and `linux-aarch64`, with glibc 2.28 or later
 - `windows-x86_64`
-- `macos-aarch64`, with macOS 11 or later
+- `macos-aarch64`, with macOS 14 or later
 
 ## Usage
 

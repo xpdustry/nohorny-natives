@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
-# Must be set before project(), oldest macOS version we support
-set(CMAKE_OSX_DEPLOYMENT_TARGET 11.0 CACHE STRING "")
+# Must be set before project(), oldest macOS version we support (ORT requires 13.3+ for float std::to_chars)
+set(CMAKE_OSX_DEPLOYMENT_TARGET 14.0 CACHE STRING "")
 
 project(nohorny LANGUAGES C CXX)
 
