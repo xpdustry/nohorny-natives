@@ -19,16 +19,27 @@ plugins {
 group = "com.xpdustry"
 version =
     libs.versions.nohorny.natives.get() + if (findProperty("is_release").toString().toBoolean()) "" else "-SNAPSHOT"
-description = "The image classifier of NoHorny, running ViT models with OpenCV."
+description = "The image classifier of NoHorny, running ViT models with ONNX Runtime."
 
-repositories {
-    mavenCentral()
+val vitModel = configurations.create("vitModel") {
+    isCanBeConsumed = false
+    isCanBeResolved = true
 }
 
 dependencies {
     errorprone(libs.errorprone.core)
     errorprone(libs.nullaway)
     compileOnlyApi(libs.jspecify)
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+
+    vitModel(libs.vit.model) {
+        artifact {
+            name = "model_int8"
+            type = "onnx"
+            extension = "onnx"
+        }
+    }
 }
 
 java {
@@ -193,6 +204,17 @@ val verifyNatives = tasks.register("verifyNatives") {
 
 tasks.withType<PublishToMavenRepository>().configureEach {
     dependsOn(verifyNatives)
+}
+
+tasks.test {
+    useJUnitPlatform()
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+    jvmArgumentProviders.add(
+        CommandLineArgumentProvider {
+            listOf("-Dnohorny.test.vit-model=${vitModel.singleFile.absolutePath}")
+        },
+    )
+    inputs.files(vitModel).withPathSensitivity(PathSensitivity.NONE)
 }
 
 tasks.javadoc {
