@@ -68,6 +68,7 @@ function(build_onnxruntime)
       --cmake_generator "${CMAKE_GENERATOR}"
     )
   else()
+    list(APPEND platform_args --allow_running_as_root)
     list(APPEND extra_defines
       "CMAKE_CXX_FLAGS=-ffunction-sections -fdata-sections"
       "CMAKE_C_FLAGS=-ffunction-sections -fdata-sections"
@@ -85,7 +86,6 @@ function(build_onnxruntime)
     --build_dir "${ort_build}"
     --config "${ort_config}"
     --parallel "${num_jobs}"
-    --allow_running_as_root
     --skip_tests
     --compile_no_warning_as_error
     --include_ops_by_config "${ORT_OPS_CONFIG}"
