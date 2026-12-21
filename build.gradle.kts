@@ -1,6 +1,7 @@
 import com.xpdustry.nohorny.natives.NoHornyNativeLookup
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 buildscript {
     dependencies {
@@ -209,6 +210,9 @@ tasks.withType<PublishToMavenRepository>().configureEach {
 tasks.test {
     useJUnitPlatform()
     jvmArgs("--enable-native-access=ALL-UNNAMED")
+    testLogging {
+        exceptionFormat = TestExceptionFormat.FULL
+    }
     jvmArgumentProviders.add(
         CommandLineArgumentProvider {
             listOf("-Dnohorny.test.vit-model=${vitModel.singleFile.absolutePath}")

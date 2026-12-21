@@ -185,6 +185,8 @@ nh_classifier* nh_classifier_create(const char* model_path) {
         Ort::SessionOptions options;
         options.SetIntraOpNumThreads(1);
         options.SetInterOpNumThreads(1);
+        // Stay on standard ONNX ops; Level 2+ fuses into com.microsoft contrib ops omitted from operators.config
+        options.SetGraphOptimizationLevel(GraphOptimizationLevel::ORT_ENABLE_BASIC);
 
 #ifdef _WIN32
         const auto ort_path = to_ort_path(model_path);
