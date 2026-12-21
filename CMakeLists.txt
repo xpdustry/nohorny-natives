@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 
-# Must be set before project(), oldest macOS version we support
-set(CMAKE_OSX_DEPLOYMENT_TARGET 11.0 CACHE STRING "")
+# Must be set before project(), oldest macOS version we support (ORT requires 13.3+ for float std::to_chars)
+set(CMAKE_OSX_DEPLOYMENT_TARGET 14.0 CACHE STRING "")
 
 project(nohorny LANGUAGES C CXX)
 
@@ -10,62 +10,22 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
-# Same static runtime as OpenCV with BUILD_WITH_STATIC_CRT
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-# OpenCV enables ASM when it finds an assembler, on Windows that can be a MinGW GCC from the PATH
-#   which sets MINGW and makes OpenCV link pthread. MSVC builds have no use for it since MLAS is disabled.
-if(MSVC)
-  set(CMAKE_ASM_COMPILER NOTFOUND)
-endif()
 
 set(NOHORNY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/output" CACHE PATH "Where to put the nohorny library")
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
-include(FetchOpenCV)
+include(BuildOnnxRuntime)
 
-fetch_opencv(
-  VERSION 5.0.0
-  SHA256 b0528f5a1d379d59d4701cb28c36e22214cc51cf64594e5b56f2d3e6c0233095
-  MODULES core imgproc dnn
-  CONFIG
-    BUILD_SHARED_LIBS=OFF
-    BUILD_TESTS=OFF
-    BUILD_PERF_TESTS=OFF
-    BUILD_EXAMPLES=OFF
-    BUILD_DOCS=OFF
-    BUILD_JAVA=OFF
-    BUILD_opencv_apps=OFF
-    BUILD_opencv_python3=OFF
-    BUILD_PROTOBUF=ON
-    BUILD_ZLIB=ON
-    BUILD_WITH_STATIC_CRT=ON
-    WITH_PROTOBUF=ON
-    WITH_FLATBUFFERS=OFF
-    WITH_OPENCL=OFF
-    WITH_IPP=OFF
-    WITH_ITT=OFF
-    WITH_EIGEN=OFF
-    WITH_LAPACK=OFF
-    WITH_OPENMP=OFF
-    WITH_TBB=OFF
-    WITH_KLEIDICV=OFF
-    WITH_VA=OFF
-    WITH_VA_INTEL=OFF
-    WITH_CUDA=OFF
-    WITH_VULKAN=OFF
-    WITH_OPENVINO=OFF
-    WITH_ONNXRUNTIME=OFF
-    WITH_ZLIB_NG=OFF
-    OPENCV_DNN_OPENCL=OFF
-    OPENCV_GENERATE_PKGCONFIG=OFF
-    CV_TRACE=OFF
-    OPENCV_PYTHON_SKIP_DETECTION=ON
+build_onnxruntime(
+  VERSION 1.32.0
+  OPS_CONFIG "${CMAKE_CURRENT_SOURCE_DIR}/cmake/operators.config"
 )
 
 add_library(nohorny SHARED src/main/cpp/nohorny.cpp)
 target_include_directories(nohorny PRIVATE src/main/cpp)
-target_include_directories(nohorny SYSTEM PRIVATE ${OpenCV_INCLUDE_DIRS})
-target_link_libraries(nohorny PRIVATE ${OpenCV_LIBRARIES})
+target_include_directories(nohorny SYSTEM PRIVATE ${OnnxRuntime_INCLUDE_DIRS})
+
 # The generator expression stops multi-config generators from appending a per-config subdirectory
 set_target_properties(nohorny PROPERTIES
   LIBRARY_OUTPUT_DIRECTORY "$<1:${NOHORNY_OUTPUT_DIRECTORY}>"
@@ -73,12 +33,27 @@ set_target_properties(nohorny PROPERTIES
 )
 
 if(APPLE)
+  target_compile_options(nohorny PRIVATE -fno-rtti -ffunction-sections -fdata-sections)
+  target_link_libraries(nohorny PRIVATE ${OnnxRuntime_LIBRARIES} "-framework Foundation")
   target_link_options(nohorny PRIVATE LINKER:-dead_strip $<$<CONFIG:Release>:LINKER:-x>)
+elseif(MSVC)
+  target_compile_options(nohorny PRIVATE /GR-)
+  target_link_libraries(nohorny PRIVATE ${OnnxRuntime_LIBRARIES})
+  target_link_options(nohorny PRIVATE $<$<CONFIG:Release>:/OPT:REF /OPT:ICF>)
 elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+  target_compile_options(nohorny PRIVATE -fno-rtti -ffunction-sections -fdata-sections)
+  target_link_libraries(nohorny PRIVATE
+    -Wl,--start-group
+    ${OnnxRuntime_LIBRARIES}
+    -Wl,--end-group
+    pthread dl m rt
+  )
   target_link_options(nohorny PRIVATE
     LINKER:--exclude-libs,ALL
     LINKER:--as-needed
     LINKER:--gc-sections
+    LINKER:-z,noexecstack
+    LINKER:-z,defs
     $<$<CONFIG:Release>:LINKER:--strip-all>
   )
   # Make the library self-contained when possible, the JVM host is unlikely to share our toolchain

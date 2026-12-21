@@ -1,3 +1,46 @@
 {
-  "extends": ["local>xpdustry/.github:renovate-shared"]
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
+  ],
+  "labels": ["dependencies"],
+  "semanticCommitType": "build",
+  "commitMessagePrefix": "chore(deps): ",
+  "schedule": ["* * 1 * *"],
+  "packageRules": [
+    {
+      "groupName": "build systems",
+      "matchManagers": ["github-actions", "gradle-wrapper"]
+    },
+    {
+      "groupName": "build systems",
+      "matchDepTypes": ["plugin"]
+    },
+    {
+      "groupName": "build systems",
+      "matchFileNames": ["build-logic/*"]
+    },
+    {
+      "description": "The test model is pinned to a Hugging Face commit in gradle/libs.versions.toml",
+      "matchPackageNames": ["onnx-community:nsfw_image_detection-ONNX"],
+      "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^CMakeLists\\.txt$/"],
+      "matchStrings": [
+        "build_onnxruntime\\(\\s*VERSION\\s+(?<currentValue>[^\\s)]+)"
+      ],
+      "depNameTemplate": "microsoft/onnxruntime",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    }
+  ],
+  "pinDigest": {
+    "schedule": ["* * * * *"]
+  }
 }
