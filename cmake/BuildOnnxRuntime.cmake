@@ -52,7 +52,6 @@ function(build_onnxruntime)
 
   set(extra_defines
     "onnxruntime_USE_TELEMETRY=OFF"
-    "onnxruntime_ENABLE_CPU_FP16_OPS=OFF"
     "CMAKE_POSITION_INDEPENDENT_CODE=ON"
     "onnxruntime_BUILD_UNIT_TESTS=OFF"
   )
@@ -92,7 +91,6 @@ function(build_onnxruntime)
     --include_ops_by_config "${ORT_OPS_CONFIG}"
     --disable_ml_ops
     --disable_generation_ops
-    --disable_contrib_ops
     --disable_rtti
     --disable_types float8 float4 sparsetensor optional string
     ${platform_args}
