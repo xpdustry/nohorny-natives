@@ -5,7 +5,7 @@
 </p>
 
 The image classifier of [NoHorny](https://github.com/xpdustry/nohorny).
-It runs ViT models in the ONNX format with OpenCV, and Java calls it through the Foreign Function and Memory API.
+It runs ViT models in the ONNX format with ONNX Runtime, and Java calls it through the Foreign Function and Memory API.
 
 The jar includes the library for:
 
@@ -49,7 +49,7 @@ Requires Java 25, CMake 3.25 or later, and a C++20 compiler.
 | `./gradlew cmakeBuild`    | Builds the library of your platform in `build/generated/natives/`. |
 | `./gradlew spotlessApply` | Formats the code.                                                  |
 
-The first build compiles OpenCV, which takes about 10 minutes.
+The first build compiles a reduced-op ONNX Runtime for your platform, which takes about 7 minutes.
 
 A local jar only includes the library of your platform.
 CI builds every platform on its own runner, then bundles them with `-Pprebuilt_natives=<dir>`.

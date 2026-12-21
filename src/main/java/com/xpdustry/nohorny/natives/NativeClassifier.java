@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import static java.lang.foreign.ValueLayout.JAVA_FLOAT;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 
-/// A ViT image classifier running an ONNX model with OpenCV. Not thread-safe.
+/// A ViT image classifier running an ONNX model with ONNX Runtime. Not thread-safe.
 public final class NativeClassifier implements AutoCloseable {
 
     private static final int MAX_LABELS = 64;

@@ -23,7 +23,7 @@ jobs:
           - platform: macos-aarch64
             runner: macos-15
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
+    timeout-minutes: 45
     container: ${{ matrix.container }}
     permissions:
       contents: read
