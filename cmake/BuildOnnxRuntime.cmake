@@ -8,7 +8,7 @@ function(build_onnxruntime)
 
   # Keep paths short for Windows MAX_PATH (260 chars) and version-scoped so upgrades don't reuse old sources
   set(ort_src "${CMAKE_BINARY_DIR}/_deps/ort-${ORT_VERSION}")
-  set(ort_build "${CMAKE_BINARY_DIR}/_deps/ort-bld")
+  set(ort_build "${CMAKE_BINARY_DIR}/_deps/ort-bld-${ORT_VERSION}")
   set(ort_venv "${CMAKE_BINARY_DIR}/_deps/ort-venv")
   set(ort_venv_stamp "${ort_venv}/ready.stamp")
   set(ort_config "MinSizeRel")
@@ -52,6 +52,7 @@ function(build_onnxruntime)
 
   set(extra_defines
     "onnxruntime_USE_TELEMETRY=OFF"
+    "onnxruntime_ENABLE_CPU_FP16_OPS=OFF"
     "CMAKE_POSITION_INDEPENDENT_CODE=ON"
     "onnxruntime_BUILD_UNIT_TESTS=OFF"
   )

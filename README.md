@@ -41,7 +41,7 @@ Otherwise the JVM prints a warning when it loads the library.
 
 ## Build
 
-Requires Java 25, CMake 3.25 or later, and a C++20 compiler.
+Requires Java 25, CMake 3.25 or later, Git, Python 3, and a C++20 compiler.
 
 | Command                   | Does                                                               |
 |---------------------------|--------------------------------------------------------------------|
