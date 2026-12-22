@@ -14,5 +14,5 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 vit-model = "onnx-community:nsfw_image_detection-ONNX:1ceb3c7fe1e9f3f2507e6df577437f23a9149fd5"
 
 [plugins]
-spotless = { id = "com.diffplug.spotless", version = "8.10.4" }
+spotless = { id = "com.diffplug.spotless", version = "8.12.0" }
 errorprone = { id = "net.ltgt.errorprone", version = "5.2.0" }
