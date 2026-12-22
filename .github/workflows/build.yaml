@@ -27,7 +27,7 @@ jobs:
   plan:
     name: "Plan"
     if: ${{ github.event_name != 'pull_request' || github.repository != github.event.pull_request.head.repo.full_name }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -67,7 +67,7 @@ jobs:
     name: "Jar"
     needs: [ plan, natives ]
     if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.natives.result == 'success' || needs.natives.result == 'skipped') }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
